@@ -178,7 +178,7 @@ function CashRegisterPanel() {
       }
 
       toast.success(
-        `${formatOrderLabel(payModal.order)} cobrado. ${getPaySuccessMessage(payModal.order)}`,
+        `${formatOrderLabel(payModal.order)} cobrado. ${getPaySuccessMessage(data.order)}`,
       );
       refreshCashData();
     } catch {

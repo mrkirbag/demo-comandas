@@ -584,6 +584,16 @@ export async function runMigrations(dbClient?: Client): Promise<void> {
     console.log(`✓ products.slug backfill (${missingSlugs.rows.length})`);
   }
 
+  if (!(await columnExists(db, 'tables', 'pos_x'))) {
+    await db.execute('ALTER TABLE tables ADD COLUMN pos_x REAL');
+    console.log('✓ tables.pos_x');
+  }
+
+  if (!(await columnExists(db, 'tables', 'pos_y'))) {
+    await db.execute('ALTER TABLE tables ADD COLUMN pos_y REAL');
+    console.log('✓ tables.pos_y');
+  }
+
   console.log('Migraciones completadas.');
 }
 

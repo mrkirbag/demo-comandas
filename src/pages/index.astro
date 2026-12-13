@@ -234,7 +234,7 @@ const highlightProducts = products
             </div>
 
             <div class="menu-hero__cta-row">
-              <a href="#menu-controls" class="menu-hero__cta-primary">
+              <a href="#carta" class="menu-hero__cta-primary">
                 <span>Explorar la carta</span>
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="M12 5v14M19 12l-7 7-7-7"></path>
@@ -318,6 +318,9 @@ const highlightProducts = products
         </div>
       </div>
     </header>
+
+    <!-- Ancla no-sticky: los enlaces a un elemento sticky no hacen scroll cuando ya está pegado -->
+    <div id="carta" class="menu__anchor" aria-hidden="true"></div>
 
     <!-- ACORDEÓN STICKY DE BÚSQUEDA Y CATEGORÍAS -->
     <section class="menu__controls" id="menu-controls" aria-label="Filtros del menú">
@@ -525,7 +528,7 @@ const highlightProducts = products
           <div class="site-footer__col">
             <h4>Accesos</h4>
             <div class="site-footer__links">
-              <a href="#menu-controls">Ver la carta</a>
+              <a href="#carta">Ver la carta</a>
               <button type="button" id="footer-open-cart" class="site-footer__link-btn">
                 Mi pedido actual
               </button>
@@ -580,6 +583,21 @@ const highlightProducts = products
       controlsToggle?.addEventListener('click', () => {
         const isExpanded = controlsToggle.getAttribute('aria-expanded') === 'true';
         setControlsOpen(!isExpanded);
+      });
+
+      // En desktop inicia colapsado en la esquina para no estorbar
+      const desktopMq = window.matchMedia('(min-width: 901px)');
+      if (desktopMq.matches) {
+        setControlsOpen(false);
+      }
+
+      // Cerrar desplegable en desktop al hacer clic fuera
+      document.addEventListener('click', (e) => {
+        if (!desktopMq.matches) return;
+        const target = e.target as Node | null;
+        if (target && !controlsToggle?.closest('.menu__controls-inner')?.contains(target)) {
+          setControlsOpen(false);
+        }
       });
 
       // Botones para abrir el carrito lateral
@@ -1252,6 +1270,11 @@ const highlightProducts = products
     color: #c4baf8;
   }
 
+  .menu__anchor {
+    height: 0;
+    scroll-margin-top: 65px;
+  }
+
   /* ACORDEÓN STICKY DE BÚSQUEDA Y CATEGORÍAS */
   .menu__controls {
     position: sticky;
@@ -1764,6 +1787,91 @@ const highlightProducts = products
   .site-footer__link-btn:hover {
     color: var(--color-accent, #9485ed);
     text-decoration: underline;
+  }
+
+  @media (min-width: 901px) {
+    .menu__controls {
+      top: 76px;
+      background: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: none;
+      padding: 0;
+      pointer-events: none;
+    }
+
+    .menu__controls-inner {
+      position: relative;
+      align-items: flex-end;
+      padding: 0 1.5rem;
+    }
+
+    .menu__accordion-toggle {
+      width: auto;
+      pointer-events: auto;
+      padding: 0.5rem 0.95rem;
+      border-radius: 999px;
+      background: rgba(20, 12, 46, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.38);
+    }
+
+    .menu__controls-panel {
+      display: block;
+      position: absolute;
+      top: calc(100% + 0.5rem);
+      right: 1.5rem;
+      width: 23rem;
+      max-width: calc(100vw - 3rem);
+      pointer-events: auto;
+      background: rgba(16, 10, 38, 0.96);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 133, 237, 0.26);
+      border-radius: 1rem;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.55);
+      padding: 0.9rem;
+      transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s ease;
+    }
+
+    .menu__controls-panel--collapsed {
+      opacity: 0;
+      transform: translateY(-6px);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .menu__controls-panel-inner {
+      padding-top: 0;
+      gap: 0.75rem;
+    }
+
+    .menu__search-box input {
+      padding: 0.6rem 2.3rem 0.6rem 2.5rem;
+      font-size: 0.85rem;
+    }
+
+    .menu__search-icon {
+      left: 0.9rem;
+    }
+
+    .menu__categories {
+      flex-wrap: wrap;
+      justify-content: flex-start;
+      overflow-x: visible;
+      padding: 0;
+      gap: 0.4rem;
+    }
+
+    .menu__category-chip {
+      padding: 0.38rem 0.78rem;
+      font-size: 0.78rem;
+    }
+
+    .menu-section {
+      scroll-margin-top: 5.5rem;
+    }
   }
 
   @media (max-width: 900px) {

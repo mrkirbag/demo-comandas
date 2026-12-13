@@ -15,6 +15,8 @@ export type Table = {
   number: string;
   capacity: number;
   status: TableStatus;
+  pos_x: number | null;
+  pos_y: number | null;
 };
 
 export type Product = {

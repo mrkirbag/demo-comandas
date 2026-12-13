@@ -1,5 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { CheckCircle2, ChefHat, Loader2, MessageCircle } from 'lucide-react';
+import { ChefHat, Loader2, MessageCircle } from 'lucide-react';
 import { useState } from 'react';
 
 import { Alert, EmptyState, SkeletonGrid } from '@/components/ui/Feedback';
@@ -61,8 +61,11 @@ function KitchenBoard() {
       <div className="kitchen-board__toolbar">
         <div className="kitchen-board__summary">
           <span className="kitchen-board__summary-value">{orders.length}</span>
-          <span className="kitchen-board__summary-label">Pedidos en preparación</span>
+          <span className="kitchen-board__summary-label">Monitor de pedidos (últimos 30 min)</span>
         </div>
+        <p className="kitchen-board__hint">
+          Vista informativa automática: muestra los pedidos cobrados recientemente sin requerir confirmación.
+        </p>
       </div>
 
       {displayError && <Alert>{displayError}</Alert>}
@@ -70,15 +73,23 @@ function KitchenBoard() {
       {isLoading ? (
         <SkeletonGrid count={4} />
       ) : orders.length === 0 ? (
-        <EmptyState icon={<ChefHat size={32} />} title="No hay pedidos en cocina en este momento." />
+        <EmptyState icon={<ChefHat size={32} />} title="No hay pedidos recientes en los últimos 30 minutos." />
       ) : (
         <div className="kitchen-board__grid">
           {orders.map((order) => {
             const waiting = elapsedMinutes(order.updated_at);
             const isActing = actingId === order.id;
+            const isPendingDelivery =
+              order.status === 'cocina' &&
+              (order.order_type === 'delivery' || order.order_type === 'para_llevar');
 
             return (
-              <article key={order.id} className="kitchen-board__card">
+              <article
+                key={order.id}
+                className={`kitchen-board__card${
+                  order.status !== 'cocina' ? ' kitchen-board__card--recent' : ''
+                }`}
+              >
                 <header className="kitchen-board__card-header">
                   <div>
                     <h2 className="kitchen-board__card-table">{formatOrderLabel(order)}</h2>
@@ -115,25 +126,23 @@ function KitchenBoard() {
                   })}
                 </ul>
 
-                <footer className="kitchen-board__card-footer">
-                  <button
-                    type="button"
-                    className="kitchen-board__ready-btn"
-                    onClick={() => markReadyMutation.mutate(order.id)}
-                    disabled={isActing}
-                  >
-                    {isActing ? (
-                      <Loader2 className="kitchen-board__spin" size={16} />
-                    ) : order.order_type === 'delivery' || order.order_type === 'para_llevar' ? (
-                      <MessageCircle size={16} />
-                    ) : (
-                      <CheckCircle2 size={16} />
-                    )}
-                    {order.order_type === 'delivery' || order.order_type === 'para_llevar'
-                      ? 'Listo, entregar y avisar'
-                      : 'Listo y entregar'}
-                  </button>
-                </footer>
+                {isPendingDelivery && (
+                  <footer className="kitchen-board__card-footer">
+                    <button
+                      type="button"
+                      className="kitchen-board__ready-btn"
+                      onClick={() => markReadyMutation.mutate(order.id)}
+                      disabled={isActing}
+                    >
+                      {isActing ? (
+                        <Loader2 className="kitchen-board__spin" size={16} />
+                      ) : (
+                        <MessageCircle size={16} />
+                      )}
+                      Listo, entregar y avisar
+                    </button>
+                  </footer>
+                )}
               </article>
             );
           })}

@@ -800,14 +800,24 @@ function OrderView({ orderId, canDeliver = false }: OrderViewProps) {
             {isEditable && (
               <>
                 {items.length > 0 && (
-                  <button
-                    type="button"
-                    className="order-view__print-ticket-btn"
-                    onClick={() => setSaleTicketOpen(true)}
-                  >
-                    <Printer size={16} />
-                    Imprimir ticket
-                  </button>
+                  <>
+                    <button
+                      type="button"
+                      className="order-view__print-ticket-btn"
+                      onClick={() => setSaleTicketOpen(true)}
+                    >
+                      <Printer size={16} />
+                      Imprimir ticket
+                    </button>
+                    <button
+                      type="button"
+                      className="order-view__print-ticket-btn"
+                      onClick={() => setKitchenTicketOpen(true)}
+                    >
+                      <ChefHat size={16} />
+                      Ver ticket de cocina
+                    </button>
+                  </>
                 )}
                 {showPayLink && (
                   <a href="/panel/caja" className="order-view__pay-link">

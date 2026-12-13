@@ -12,7 +12,9 @@ CREATE TABLE tables (
     id TEXT PRIMARY KEY,
     number TEXT UNIQUE NOT NULL,
     capacity INTEGER NOT NULL,
-    status TEXT CHECK(status IN ('libre', 'ocupada', 'limpieza')) DEFAULT 'libre'
+    status TEXT CHECK(status IN ('libre', 'ocupada', 'limpieza')) DEFAULT 'libre',
+    pos_x REAL,
+    pos_y REAL
 );
 
 -- Catálogo de Comida y Bebidas

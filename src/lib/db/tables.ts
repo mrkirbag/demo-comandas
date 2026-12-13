@@ -19,6 +19,8 @@ function mapTable(row: Record<string, unknown>): TableWithActiveOrder {
     number: String(row.number),
     capacity: Number(row.capacity),
     status: row.status as TableStatus,
+    pos_x: row.pos_x !== null && row.pos_x !== undefined ? Number(row.pos_x) : null,
+    pos_y: row.pos_y !== null && row.pos_y !== undefined ? Number(row.pos_y) : null,
     active_order_id: row.active_order_id ? String(row.active_order_id) : null,
   };
 }
@@ -29,6 +31,8 @@ const LIST_TABLES_SQL = `
     t.number,
     t.capacity,
     t.status,
+    t.pos_x,
+    t.pos_y,
     (
       SELECT o.id
       FROM orders o
@@ -58,6 +62,8 @@ export async function getTableById(id: string): Promise<TableWithActiveOrder | n
         t.number,
         t.capacity,
         t.status,
+        t.pos_x,
+        t.pos_y,
         (
           SELECT o.id
           FROM orders o
@@ -79,7 +85,7 @@ export async function getTableById(id: string): Promise<TableWithActiveOrder | n
 
 export async function getTableByNumber(number: string): Promise<Table | null> {
   const result = await db.execute({
-    sql: 'SELECT id, number, capacity, status FROM tables WHERE number = ? LIMIT 1',
+    sql: 'SELECT id, number, capacity, status, pos_x, pos_y FROM tables WHERE number = ? LIMIT 1',
     args: [number],
   });
 
@@ -91,6 +97,8 @@ export async function getTableByNumber(number: string): Promise<Table | null> {
     number: String(row.number),
     capacity: Number(row.capacity),
     status: row.status as TableStatus,
+    pos_x: row.pos_x !== null && row.pos_x !== undefined ? Number(row.pos_x) : null,
+    pos_y: row.pos_y !== null && row.pos_y !== undefined ? Number(row.pos_y) : null,
   };
 }
 
@@ -176,6 +184,28 @@ export async function deleteTable(id: string): Promise<boolean> {
   });
 
   return result.rowsAffected > 0;
+}
+
+export type TablePositionUpdate = {
+  id: string;
+  pos_x: number;
+  pos_y: number;
+};
+
+export async function updateTablePositions(
+  positions: TablePositionUpdate[],
+): Promise<TableWithActiveOrder[]> {
+  if (positions.length > 0) {
+    await db.batch(
+      positions.map((item) => ({
+        sql: 'UPDATE tables SET pos_x = ?, pos_y = ? WHERE id = ?',
+        args: [item.pos_x, item.pos_y, item.id],
+      })),
+      'write',
+    );
+  }
+
+  return listTables();
 }
 
 export const TABLE_STATUSES: TableStatus[] = ['libre', 'ocupada', 'limpieza'];

@@ -64,7 +64,7 @@ describe('operational smoke flow', () => {
     expect(updated?.total).toBe(50_000);
   });
 
-  it('al cobrar envía automáticamente a cocina', async () => {
+  it('al cobrar una mesa queda entregada y pasa a limpieza automáticamente', async () => {
     const { payOrder, getOrderById } = await import('@/lib/db/orders');
     const { getTableById } = await import('@/lib/db/tables');
 
@@ -77,22 +77,11 @@ describe('operational smoke flow', () => {
       },
     ]);
 
-    expect(paid.status).toBe('cocina');
+    expect(paid.status).toBe('entregado');
     expect(paid.cash_register_id).toBe(cashRegisterId);
 
     const updated = await getOrderById(orderId);
-    expect(updated?.status).toBe('cocina');
-
-    const table = await getTableById(tableId);
-    expect(table?.status).toBe('ocupada');
-  });
-
-  it('al marcar listo queda entregado y la mesa pasa a limpieza', async () => {
-    const { markOrderReady, getOrderById } = await import('@/lib/db/orders');
-    const { getTableById } = await import('@/lib/db/tables');
-
-    await markOrderReady(orderId);
-    expect((await getOrderById(orderId))?.status).toBe('entregado');
+    expect(updated?.status).toBe('entregado');
 
     const table = await getTableById(tableId);
     expect(table?.status).toBe('limpieza');

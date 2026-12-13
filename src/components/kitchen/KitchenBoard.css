@@ -69,6 +69,15 @@
   box-shadow: 0 4px 16px rgb(0 0 0 / 6%);
 }
 
+.kitchen-board__card--recent {
+  border-color: var(--color-border);
+}
+
+.kitchen-board__card--recent .kitchen-board__card-header {
+  background: color-mix(in srgb, var(--color-surface) 88%, var(--color-background));
+  border-bottom-color: var(--color-border);
+}
+
 .kitchen-board__card-header {
   display: flex;
   align-items: center;

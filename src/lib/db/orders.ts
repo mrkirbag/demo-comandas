@@ -937,7 +937,13 @@ export type KitchenOrder = OrderListItem & {
   items: OrderItemWithProduct[];
 };
 
+const KITCHEN_MONITOR_WINDOW_MINUTES = 30;
+
 export async function listKitchenOrders(): Promise<KitchenOrder[]> {
+  const cutoffIso = new Date(
+    Date.now() - KITCHEN_MONITOR_WINDOW_MINUTES * 60 * 1000,
+  ).toISOString();
+
   const result = await db.execute({
     sql: `
       SELECT
@@ -952,10 +958,18 @@ export async function listKitchenOrders(): Promise<KitchenOrder[]> {
       FROM orders o
       LEFT JOIN tables t ON t.id = o.table_id
       INNER JOIN users u ON u.id = o.user_id
-      WHERE o.status = 'cocina'
-      ORDER BY o.updated_at ASC
+      WHERE (
+        o.status = 'cocina'
+        OR (
+          o.cash_register_id IS NOT NULL
+          AND o.status IN ('entregado', 'pagado')
+          AND o.updated_at >= ?
+        )
+      )
+      AND EXISTS (SELECT 1 FROM order_items oi WHERE oi.order_id = o.id)
+      ORDER BY o.updated_at DESC
     `,
-    args: [],
+    args: [cutoffIso],
   });
 
   const orders = result.rows.map((row) => mapOrderListItem(row as Record<string, unknown>));
@@ -1236,12 +1250,15 @@ export async function payOrder(
   const primaryPayment = payments[0];
   const now = new Date().toISOString();
 
-  // Flujo nuevo: pendiente → cocina (cobrado + enviado). Legacy conserva estado.
+  // Mesas: pendiente → entregado al cobrar (la mesa pasa a limpieza sin requerir confirmación en cocina).
+  // Domicilios / para llevar: pendiente → cocina. Legacy conserva estado.
   let nextStatus: OrderStatus;
   if (order.status === 'listo') {
     nextStatus = 'listo';
   } else if (order.status === 'entregado') {
     nextStatus = 'pagado';
+  } else if (order.order_type === 'mesa') {
+    nextStatus = 'entregado';
   } else {
     nextStatus = 'cocina';
   }
@@ -1269,8 +1286,8 @@ export async function payOrder(
     ],
   });
 
-  // Legacy: mesa ya entregada → al cobrar pasa a limpieza
-  if (order.table_id && wasAlreadyDelivered) {
+  // Mesa cobrada o entregada → pasa a limpieza
+  if (order.table_id && (wasAlreadyDelivered || nextStatus === 'entregado')) {
     await db.execute({
       sql: `UPDATE tables SET status = 'limpieza' WHERE id = ? AND status = 'ocupada'`,
       args: [order.table_id],
