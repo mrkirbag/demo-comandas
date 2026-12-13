@@ -1,0 +1,165 @@
+---
+import { brand, brandCssVariablesStyle } from '@/data/brand';
+import '@/styles/global.css';
+---
+
+<!doctype html>
+<html lang={brand.locale}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/webp" href={brand.assets.favicon} />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>404 · Página no encontrada | {brand.name}</title>
+    <style is:global set:html={brandCssVariablesStyle()}></style>
+  </head>
+  <body>
+    <main class="not-found">
+      <section class="not-found__card" aria-labelledby="not-found-title">
+        <div class="not-found__brand">
+          <img
+            src={brand.assets.logoMark || brand.assets.logo}
+            alt={brand.name}
+            class="not-found__logo"
+          />
+        </div>
+
+        <p class="not-found__code" aria-hidden="true">404</p>
+        <h1 id="not-found-title" class="not-found__title">Página no encontrada</h1>
+        <p class="not-found__description">
+          La ruta que buscas no existe o fue movida. Puedes volver al menú principal o entrar al panel.
+        </p>
+
+        <div class="not-found__actions">
+          <a href="/" class="not-found__btn not-found__btn--primary">Volver al inicio</a>
+          <a href="/panel" class="not-found__btn not-found__btn--ghost">Ir al panel</a>
+        </div>
+      </section>
+    </main>
+  </body>
+</html>
+
+<style>
+  html,
+  body {
+    height: 100%;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .not-found {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    padding: clamp(1rem, 4vw, 2rem);
+    overflow: hidden;
+    background:
+      radial-gradient(
+        circle at top right,
+        color-mix(in srgb, var(--color-primary) 12%, transparent),
+        transparent 45%
+      ),
+      radial-gradient(
+        circle at bottom left,
+        color-mix(in srgb, var(--color-accent) 10%, transparent),
+        transparent 45%
+      ),
+      var(--color-background);
+  }
+
+  .not-found__card {
+    width: 100%;
+    max-width: 28rem;
+    max-height: 100%;
+    padding: clamp(1.5rem, 5vw, 2.5rem) clamp(1.25rem, 4vw, 2rem);
+    border: 1px solid var(--color-border);
+    border-radius: 1.25rem;
+    background: var(--color-surface);
+    box-shadow: 0 12px 32px rgb(0 0 0 / 8%);
+    text-align: center;
+  }
+
+  .not-found__brand {
+    display: flex;
+    justify-content: center;
+    margin-bottom: clamp(0.75rem, 2.5vh, 1.25rem);
+  }
+
+  .not-found__logo {
+    width: clamp(2.75rem, 8vw, 3.5rem);
+    height: clamp(2.75rem, 8vw, 3.5rem);
+    object-fit: contain;
+    border-radius: 0.75rem;
+  }
+
+  .not-found__code {
+    margin: 0;
+    font-size: clamp(3.25rem, 12vw, 5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    color: var(--color-primary);
+  }
+
+  .not-found__title {
+    margin: clamp(0.5rem, 1.5vh, 0.75rem) 0 0;
+    font-size: clamp(1.25rem, 4vw, 1.625rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--color-text);
+  }
+
+  .not-found__description {
+    margin: clamp(0.5rem, 1.5vh, 0.75rem) auto 0;
+    max-width: 24rem;
+    font-size: clamp(0.875rem, 2.5vw, 0.9375rem);
+    line-height: 1.5;
+    color: var(--color-text-muted);
+  }
+
+  .not-found__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: clamp(1.25rem, 3.5vh, 1.75rem);
+  }
+
+  .not-found__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1 1 9.5rem;
+    min-height: 2.75rem;
+    padding: 0.625rem 1.25rem;
+    border-radius: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .not-found__btn--primary {
+    background: var(--color-primary);
+    color: var(--color-primary-foreground);
+  }
+
+  .not-found__btn--ghost {
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+  }
+
+  @media (max-height: 520px) {
+    .not-found__brand {
+      display: none;
+    }
+  }
+</style>
